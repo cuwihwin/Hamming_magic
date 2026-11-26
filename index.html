@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A me gli occhi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un numero di magia al tavolo da gioco: elegante, teatrale il giusto, poche parole.
+   IDEA: tavolo da casinò: panno verde illuminato dall'alto, bordo in mogano, filo d'oro, fiches e carte.
+   PICTURE: la scacchiera (o la griglia di carte) sul panno è tutta la scena; il croupier a lato dà le battute.
+   COLOUR and TYPE: verde smeraldo, mogano, oro; fiches rosse; Cinzel per le insegne, Lato per il resto.
+   LAYOUT: titolo, linguette, tavolo con pannello del croupier a destra (sotto, su telefono); spiegazione nascosta sotto. */
+:root{color-scheme:light dark;--room:light-dark(#2a0f0b,#150806);--felt:#0d6b45;--felt2:#084a30;--rail:#5b2014;--gold:#d8b45a;--ivory:#f6efdc;--chip:#b3202b;--sq1:#ecd6ae;--sq2:#a8653a;--ink:#f6efdc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--room);background-image:radial-gradient(ellipse at 50% -10%,rgba(216,180,90,.18),transparent 60%);color:var(--ink);font:16px/1.5 Lato,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:22px max(4vw,14px) 30px}
+h1{font:700 clamp(30px,4.6vw,44px)/1.05 Cinzel,Georgia,serif;color:var(--gold);margin:0 0 14px;letter-spacing:.04em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{font:700 15px Cinzel,serif;letter-spacing:.06em;border:1px solid rgba(216,180,90,.5);background:transparent;color:var(--ivory);border-radius:999px;padding:8px 20px;min-height:44px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--gold);color:#2a0f0b;border-color:var(--gold)}
+.table{display:flex;gap:18px;align-items:stretch;background:var(--rail);border-radius:26px;padding:14px;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 18px 40px rgba(0,0,0,.5)}
+.felt{flex:1;border-radius:16px;background:radial-gradient(ellipse at 50% 35%,#13875a,var(--felt) 45%,var(--felt2));box-shadow:inset 0 0 0 2px rgba(216,180,90,.55),inset 0 0 60px rgba(0,0,0,.45);padding:clamp(14px,3vw,30px);display:flex;justify-content:center;align-items:center}
+.side{width:280px;display:flex;flex-direction:column;gap:12px;padding:8px 6px}
+.phase{font:700 13px Cinzel,serif;letter-spacing:.12em;color:var(--gold)}
+.say{font-size:19px;line-height:1.35;min-height:2.7em}
+.btns{display:flex;flex-direction:column;gap:8px}
+.btn{font:700 16px Lato,sans-serif;border:1px solid var(--gold);background:var(--gold);color:#2a0f0b;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ivory)}
+.btn.ghost:hover{background:rgba(216,180,90,.15)}
+.pair{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%}
+.btn.big{font-size:19px;padding:12px 22px;min-height:54px;margin-top:4px;width:100%}
+.btn.small{font-size:14px;padding:5px 14px;min-height:34px;align-self:flex-start}
+.btn:disabled{opacity:.4;cursor:default}
+.ask{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-style:italic}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+/* scacchiera */
+.chess{display:grid;grid-template-columns:18px repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr)) 18px;width:min(100%,520px);aspect-ratio:1;border:6px solid #3a160d;border-radius:4px;box-shadow:0 10px 24px rgba(0,0,0,.45);background:#3a160d}
+.lbl{font:700 11px Lato,sans-serif;color:var(--ivory);opacity:.8;display:flex;align-items:center;justify-content:center}
+.cell{position:relative;border:0;padding:0;cursor:default;display:flex;align-items:center;justify-content:center}
+.chess .cell.l{background:var(--sq1)}.chess .cell.d{background:var(--sq2)}
+.click .cell{cursor:pointer}
+.click .cell:hover{filter:brightness(1.08)}
+.fiche{width:68%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--chip) 0 42%,#fff 43% 47%,var(--chip) 48%);box-shadow:0 0 0 2px #fff inset,0 0 0 4px var(--chip) inset,0 3px 0 rgba(0,0,0,.35);position:relative}
+.fiche::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#fff 0 10deg,transparent 10deg 45deg);-webkit-mask:radial-gradient(circle,transparent 0 62%,#000 63% 76%,transparent 77%);mask:radial-gradient(circle,transparent 0 62%,#000 63% 76%,transparent 77%)}
+.gem{position:absolute;width:62%;aspect-ratio:1;z-index:2;filter:drop-shadow(0 0 6px rgba(255,214,120,.85)) drop-shadow(0 3px 2px rgba(0,0,0,.55));animation:glint 2.4s ease-in-out infinite}
+.cards .gem{width:70%}
+@keyframes glint{50%{filter:drop-shadow(0 0 12px rgba(255,214,120,1)) drop-shadow(0 3px 2px rgba(0,0,0,.55))}}
+.cell.pulse{box-shadow:inset 0 0 0 4px var(--gold);animation:pulse 1s ease 2}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 9px var(--gold)}}
+.cell.ok{box-shadow:inset 0 0 0 5px var(--gold)}
+.cell.no::before{content:"✕";position:absolute;font:700 clamp(18px,4vw,30px)/1 Lato,sans-serif;color:#fff;text-shadow:0 0 4px #000;z-index:3}
+.idx{position:absolute;left:3px;top:1px;font:700 10px Lato,sans-serif;color:#2a0f0b;opacity:.75}
+.cards .idx{color:#fff;opacity:.9;text-shadow:0 0 3px #000;left:6px;top:4px;font-size:12px;z-index:3}
+/* carte */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.4vw,12px);width:min(100%,430px)}
+.cards .cell{aspect-ratio:.7;border-radius:7px;background:transparent;perspective:600px}
+.card{position:absolute;inset:0;border-radius:7px;transition:transform .45s;transform-style:preserve-3d}
+.card.down{transform:rotateY(180deg)}
+.face,.back{position:absolute;inset:0;border-radius:7px;backface-visibility:hidden;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.face{background:#fffdf6;overflow:hidden}.face svg{width:100%;height:100%;display:block}
+.back{transform:rotateY(180deg);outline:1.5px solid rgba(255,255,255,.85);outline-offset:-9px;background:#b51f2c;border:4px solid #fff;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 9px)}
+.cards .cell.pulse,.cards .cell.ok{border-radius:9px}
+.cards .cell.pulse .card,.cards .cell.ok .card{box-shadow:0 0 0 4px var(--gold);border-radius:7px}
+.cards .cell.pulse{box-shadow:none}
+.cards .cell.ok{box-shadow:none}
+/* spiegazione */
+.how{margin-top:22px;border-top:1px solid rgba(216,180,90,.4);padding-top:16px}
+.how h2{font:700 20px Cinzel,serif;color:var(--gold);margin:0 0 10px}
+.masks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.mask p{margin:6px 0 0;font-size:14px}
+.mask .on{color:var(--gold);font-weight:700}
+.mini{display:grid;gap:1px;background:#3a160d;padding:2px;border-radius:3px}
+.mini i{aspect-ratio:1;background:#2b5a43;display:flex;align-items:center;justify-content:center}
+.mini i.m{background:var(--gold)}
+.mini i b{width:55%;aspect-ratio:1;border-radius:50%;background:var(--chip);box-shadow:0 0 0 1px #fff}
+.sum{font:700 20px Cinzel,serif;margin:14px 0 4px}
+.how .note{opacity:.8;font-size:15px;margin:0}
+.train{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.link{background:none;border:1px solid rgba(246,239,220,.35);border-radius:50%;color:var(--ivory);opacity:.55;font:700 15px/1 Lato,sans-serif;cursor:pointer;width:32px;height:32px;padding:0}
+.link:hover,.link[aria-expanded=true]{opacity:.9}
+#tpanel{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.link.open{border:0;border-radius:0;width:auto;height:auto;padding:6px 4px;font:13px Lato,sans-serif;text-decoration:underline dotted;text-underline-offset:3px;opacity:.75}#tpanel[hidden]{display:none}
+.tg[aria-pressed=true]{background:rgba(216,180,90,.25)}
+.cr{text-align:center;font-size:13px;opacity:.55;margin-top:34px}.cr a{color:inherit}
+@media(max-width:760px){.table{flex-direction:column}.side{width:auto}.btns{flex-direction:row;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.cell.pulse{animation:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="su-d" viewBox="0 0 20 20"><path d="M10 0L18 10L10 20L2 10Z"/></symbol><symbol id="su-h" viewBox="0 0 20 20"><path d="M10 18.5C10 18.5 1 12.5 1 6.2 1 2.8 3.6.8 6.3.8 8.1.8 9.4 1.9 10 3.3 10.6 1.9 11.9.8 13.7.8 16.4.8 19 2.8 19 6.2 19 12.5 10 18.5 10 18.5Z"/></symbol><symbol id="su-s" viewBox="0 0 20 20"><path d="M10 .8C10 .8 1 7 1 12 1 15 3.3 16.7 5.8 16.7 7.4 16.7 8.6 16 9.3 15 9.1 17 8.3 18.4 6.6 19.4H13.4C11.7 18.4 10.9 17 10.7 15 11.4 16 12.6 16.7 14.2 16.7 16.7 16.7 19 15 19 12 19 7 10 .8 10 .8Z"/></symbol><symbol id="su-c" viewBox="0 0 20 20"><circle cx="10" cy="5.3" r="4.4"/><circle cx="5" cy="11.2" r="4.4"/><circle cx="15" cy="11.2" r="4.4"/><path d="M9.1 9.5H10.9L12.6 19.4H7.4Z"/></symbol></svg>
+<div class="wrap">
+<h1>A me gli occhi</h1>
+<div class="tabs" role="tablist">
+ <button class="tab" role="tab" data-g="cards">Carte</button>
+ <button class="tab" role="tab" data-g="chess">Scacchiera</button>
+</div>
+<div class="table">
+ <div class="felt"><div id="board"></div></div>
+ <div class="side">
+  <div class="phase" id="phase"></div>
+  <div class="say" id="say" aria-live="polite"></div>
+  <div class="btns" id="btns"></div>
+ </div>
+</div>
+<div class="train"><button class="link" id="tgl" aria-expanded="false" aria-label="Modalità allenamento" title="Allenamento">?</button><div id="tpanel" hidden><button class="btn ghost small" data-a="t2">Da secondo mago</button><button class="btn ghost small" data-a="t1">Da primo mago</button><button class="btn ghost small tg" data-a="how" aria-pressed="false">Come si fa</button></div></div>
+<div class="how" id="how" hidden></div>
+<p class="cr">Realizzato da Davide Palmigiani · <a href="https://sites.google.com/view/cuwihwin-root/home-page">Root</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const G={chess:{n:64,c:8,piece:'fiches',one:'fiche'},cards:{n:16,c:4,piece:'carte',one:'carta'}};
+let g='chess',on,face,tre,flip,guess,pick,phase,training=false,howOn=false,panel=false;
+const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SUITS=['s','h','d','c'],RED={h:1,d:1};
+const GEM='<svg class="gem" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".55" stop-color="#c8102e"/><stop offset="1" stop-color="#6e0717"/></linearGradient></defs><path d="M10 7H30L38 16L20 37L2 16Z" fill="url(#gm)" stroke="#f3d27a" stroke-width="2" stroke-linejoin="round"/><path d="M2 16H38M10 7L14 16L20 7L26 16L30 7M14 16L20 37L26 16" fill="none" stroke="#f3d27a" stroke-width="1.1" stroke-linejoin="round"/><path d="M11.5 9H17L13.5 14.5Z" fill="#fff" opacity=".6"/></svg>';
+const L=[30,50,70],P={1:[[50,70]],2:[[50,27],[50,113,1]],3:[[50,27],[50,70],[50,113,1]],4:[[30,27],[70,27],[30,113,1],[70,113,1]]};
+P[5]=[...P[4],[50,70]];P[6]=[...P[4],[30,70],[70,70]];P[7]=[...P[6],[50,48]];P[8]=[...P[6],[50,48],[50,92,1]];
+P[9]=[[30,27],[70,27],[30,55],[70,55],[30,85,1],[70,85,1],[30,113,1],[70,113,1],[50,70]];P[10]=[[30,27],[70,27],[30,55],[70,55],[30,85,1],[70,85,1],[30,113,1],[70,113,1],[50,41],[50,99,1]];
+const pip=(x,y,sz,su,flip)=>`<use href="#su-${su}" x="${-sz/2}" y="${-sz/2}" width="${sz}" height="${sz}" transform="translate(${x} ${y})${flip?' rotate(180)':''}"/>`;
+function cardSVG(rk,su){const col=RED[su]?'#c0182a':'#1a1a1a',n=rk==='A'?1:+rk;
+ const idx=`<text x="9" y="19" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="${rk==='10'?13:16}" letter-spacing="${rk==='10'?-1:0}">${rk}</text>${pip(9,29,10,su)}`;
+ let mid='';
+ if(rk==='A')mid=pip(50,70,su==='s'?46:36,su);
+ else if(n)mid=P[n].map(([x,y,f])=>pip(x,y,17,su,f)).join('');
+ else{const half=`<path d="M40 33h20M42 33l-3-9 6 4 5-7 5 7 6-4-3 9" fill="#e8c66a" stroke="#a8842e" stroke-width="1.2" stroke-linejoin="round"/><text x="50" y="64" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30">${rk}</text>${pip(30,54,11,su)}${pip(70,54,11,su)}`;
+  mid=`<rect x="20" y="16" width="60" height="108" rx="4" fill="${RED[su]?'#fbe9e6':'#eef0f4'}" stroke="${col}" stroke-width="1.5"/><line x1="22" y1="70" x2="78" y2="70" stroke="${col}" stroke-width=".8" stroke-dasharray="2 2"/>${half}<g transform="rotate(180 50 70)">${half}</g>`}
+ return`<svg viewBox="0 0 100 140" fill="${col}">${idx}<g transform="rotate(180 50 70)">${idx}</g>${mid}</svg>`}
+const rnd=n=>Math.floor(Math.random()*n);
+const xorOn=()=>on.reduce((x,v,i)=>v?x^i:x,0);
+const name=i=>g==='chess'?'ABCDEFGH'[i%8]+(8-Math.floor(i/8)):`riga ${Math.floor(i/4)+1}, colonna ${i%4+1}`;
+function fresh(){const n=G[g].n;on=Array(n).fill(false);const deck=[];RANKS.forEach(r=>SUITS.forEach(x=>deck.push([r,x])));for(let i=deck.length-1;i>0;i--){const j=rnd(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}face=deck.slice(0,n);tre=null;flip=null;guess=null;pick=null}
+function start(){training=false;fresh();phase=1;render()}
+function randomize(){on=on.map(()=>Math.random()<.45)}
+function train2(){training='2';fresh();randomize();tre=rnd(G[g].n);flip=xorOn()^tre;on[flip]=!on[flip];phase=4;render()}
+function train1(){training='1';fresh();randomize();tre=rnd(G[g].n);flip=xorOn()^tre;phase=6;render()}
+function magician(){phase=3;render();setTimeout(()=>{flip=xorOn()^tre;on[flip]=!on[flip];phase=8;render(flip)},700)}
+function tap(i){
+ if(phase===1){on[i]=!on[i];render()}
+ else if(phase===2){tre=i;render()}
+ else if(phase===4){guess=i;phase=5;render()}
+ else if(phase===6){pick=i;phase=7;render(pick===flip?flip:undefined)}}
+function cellHTML(i,pulse){const k=G[g],r=Math.floor(i/k.c),c=i%k.c;
+ const ok=(phase===5&&i===tre)||(phase===7&&i===flip&&pick!==flip),no=(phase===5&&i===guess&&guess!==tre)||(phase===7&&i===pick&&pick!==flip);
+ let cls='cell'+(g==='chess'?((r+c)%2?' d':' l'):'')+(pulse===i?' pulse':'')+(ok?' ok':'')+(no?' no':'');
+ let inner='';
+ if(g==='chess'){if(on[i])inner+='<span class="fiche"></span>'}
+ else{const[rk,su]=face[i];inner+=`<span class="card ${on[i]?'':'down'}"><span class="face">${cardSVG(rk,su)}</span><span class="back"></span></span>`}
+ if(tre===i&&[2,5,6,7].includes(phase))inner+=GEM;
+ if(howOn&&[5,7].includes(phase))inner+=`<span class="idx">${i}</span>`;
+ const lab=g==='chess'?name(i)+(on[i]?', fiche':''):`Carta ${i+1}, ${on[i]?'scoperta':'coperta'}`;
+ return`<button class="${cls}" data-i="${i}" aria-label="${lab}">${inner}</button>`}
+function render(pulse){
+ document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===g));
+ let h='';
+ if(g==='chess'){for(let r=0;r<8;r++){h+=`<span class="lbl">${8-r}</span>`;for(let c=0;c<8;c++)h+=cellHTML(r*8+c,pulse)}h+='<span></span>'+'ABCDEFGH'.split('').map(l=>`<span class="lbl">${l}</span>`).join('')}
+ else for(let i=0;i<16;i++)h+=cellHTML(i,pulse);
+ const B=$('board');B.className=(g==='chess'?'chess':'cards')+([1,2,4,6].includes(phase)?' click':'');B.innerHTML=h;
+ $('phase').textContent=training?'Allenamento · '+(training==='1'?'primo mago':'secondo mago'):{1:'Lo spettatore',2:'Lo spettatore',3:'Il primo mago',8:'Il primo mago',4:'Il secondo mago',5:'Il secondo mago'}[phase];
+ const ch=g==='chess';
+ const res5=guess===tre?(ch?`Trovato! Il tesoro è in ${name(tre)}.`:'Trovato!'):(ch?`No: il tesoro era in ${name(tre)}.`:'No: il tesoro era qui.');
+ const res7=pick===flip?'Giusto! Il secondo mago lo troverà.':(ch?`No: dovevi cambiare ${name(flip)}.`:'No: dovevi girare questa.');
+ $('say').textContent={1:ch?'Disponi le fiches sulla scacchiera.':'Scopri o copri le carte.',2:'Scegli la casella del tesoro.',3:ch?'Mette o toglie una fiche…':'Gira una carta…',4:'Dov’è il tesoro?',5:res5,6:ch?'Quale casella cambi?':'Quale carta giri?',7:res7,8:'Fatto. Il primo mago esce di scena.'}[phase];
+ const exit='<button class="btn ghost" data-a="new">Esci dall’allenamento</button>',again=`<button class="btn" data-a="${training==='1'?'t1':'t2'}">Un altro</button>`;
+ let b='';
+ if(phase===1)b=`<div class="pair"><button class="btn ghost small" data-a="rand">A caso</button><button class="btn ghost small" data-a="clear">${ch?'Svuota':'Tutte coperte'}</button></div><button class="btn big" data-a="next">Ora il tesoro</button>`;
+ if(phase===2)b=`<button class="btn" data-a="mago" ${tre===null?'disabled':''}>Chiama il primo mago</button><button class="btn ghost" data-a="back">Indietro</button>`;
+ if(phase===8)b='<button class="btn" data-a="call2">Chiama il secondo mago</button>';
+ if(phase===4||phase===6)b=training?exit:`<button class="btn ghost" data-a="new">Ricomincia</button>`;
+ if(phase===5||phase===7)b=training?again+exit:`<button class="btn" data-a="new">Nuova partita</button>`;
+ $('btns').innerHTML=b;
+ $('tpanel').hidden=!panel;$('tgl').setAttribute('aria-expanded',panel);$('tgl').textContent=panel?'Modalità allenamento':'?';$('tgl').classList.toggle('open',panel);
+ document.querySelector('[data-a=how]').setAttribute('aria-pressed',howOn);
+ const H=$('how'),show=howOn&&(phase===5||phase===7);H.hidden=!show;if(show)H.innerHTML=how()}
+function how(){const k=G[g],bits=Math.log2(k.n),first=phase===7,base=on.slice();if(first)base[tre]=!base[tre];let m='',sum=[];
+ for(let bt=bits-1;bt>=0;bt--){const v=1<<bt;let cnt=0,cells='';
+  for(let i=0;i<k.n;i++){const inM=i&v;if(inM&&base[i])cnt++;cells+=`<i class="${inM?'m':''}">${base[i]?'<b></b>':''}</i>`}
+  const odd=cnt%2;if(odd)sum.push(v);
+  m+=`<div class="mask"><div class="mini" style="grid-template-columns:repeat(${k.c},1fr)">${cells}</div><p>Griglia del ${v}: ${cnt} ${cnt===1?k.one:k.piece}${first?', tesoro compreso':''}, ${odd?'<span class="on">dispari → '+v+'</span>':'pari'}</p></div>`}
+ const tot=sum.reduce((a,b)=>a+b,0),ch=g==='chess',what=ch?'Le fiches':'Le carte scoperte';
+ const note=first?`Il primo mago conta come se il tesoro cambiasse la sua casella (vuota → piena, piena → vuota): il risultato è la casella da cambiare.`:`${what} si leggono come un codice di Hamming con un errore: l'errore è il tesoro.`;
+ return`<h2>Come si fa</h2><div class="masks">${m}</div><p class="sum">${sum.length?sum.join(' + '):'0'} = ${tot}${ch?' → '+name(tot):''}</p><p class="note">${note}</p>`}
+$('board').onclick=e=>{const c=e.target.closest('[data-i]');if(c&&[1,2,4,6].includes(phase))tap(+c.dataset.i)};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a||phase===3)return;
+ if(a==='next'){phase=2;render()}else if(a==='rand'){randomize();render()}else if(a==='clear'){on=on.map(()=>false);render()}
+ else if(a==='back'){tre=null;phase=1;render()}else if(a==='mago')magician();else if(a==='new')start();
+ else if(a==='call2'){phase=4;render()}else if(a==='t2')train2();else if(a==='t1')train1();else if(a==='how'){howOn=!howOn;render()}});
+$('tgl').onclick=()=>{panel=!panel;render()};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b&&b.dataset.g!==g&&phase!==3){g=b.dataset.g;history.replaceState(null,'','#'+g);start()}};
+g=location.hash==='#chess'?'chess':'cards';start();
+}
+
+</script>
+</body></html>
